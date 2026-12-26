@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -62,12 +61,14 @@ sqlsrv_free_stmt($stmt);
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Complaints | Grievance Portal</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
 
     <header class="navbar">
@@ -108,6 +109,7 @@ sqlsrv_free_stmt($stmt);
                             <th>Category</th>
                             <th>Status</th>
                             <th>Date</th>
+                            <th>Details</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -140,17 +142,23 @@ sqlsrv_free_stmt($stmt);
                                 <td><?php echo $complaint["CreatedAt"]->format("d M Y"); ?></td>
 
                                 <td>
+                                    <a href="view_complaint.php?id=<?php echo $complaint["ComplaintID"]; ?>"
+                                        class="view-details-btn">
+                                        View Details
+                                    </a>
+                                </td>
+
+                                <td>
                                     <form method="POST" action="manage_complaints.php" class="status-form">
                                         <input type="hidden" name="complaintID"
-                                               value="<?php echo $complaint["ComplaintID"]; ?>">
+                                            value="<?php echo $complaint["ComplaintID"]; ?>">
 
                                         <select name="status" required>
                                             <?php
                                             $statuses = ["Pending", "In Progress", "Resolved", "Rejected"];
                                             foreach ($statuses as $status):
-                                            ?>
-                                                <option value="<?php echo $status; ?>"
-                                                    <?php echo $complaint["Status"] === $status ? "selected" : ""; ?>>
+                                                ?>
+                                                <option value="<?php echo $status; ?>" <?php echo $complaint["Status"] === $status ? "selected" : ""; ?>>
                                                     <?php echo $status; ?>
                                                 </option>
                                             <?php endforeach; ?>
@@ -177,4 +185,5 @@ sqlsrv_free_stmt($stmt);
     </main>
 
 </body>
+
 </html>
