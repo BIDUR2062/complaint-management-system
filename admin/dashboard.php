@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -25,6 +24,22 @@ if ($stmt === false) {
 
 $stats = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
 sqlsrv_free_stmt($stmt);
+$recentSql = "SELECT TOP 5
+                  C.ComplaintID,
+                  C.Title,
+                  C.Category,
+                  C.Status,
+                  C.CreatedAt,
+                  U.FullName
+              FROM Complaints C
+              INNER JOIN Users U ON C.UserID = U.UserID
+              ORDER BY C.CreatedAt DESC";
+
+$recentStmt = sqlsrv_query($conn, $recentSql);
+
+if ($recentStmt === false) {
+    die("Unable to retrieve recent complaints.");
+}
 
 $userSql = "SELECT COUNT(*) AS TotalUsers FROM Users WHERE Role = 'User'";
 $userStmt = sqlsrv_query($conn, $userSql);
@@ -39,12 +54,14 @@ sqlsrv_free_stmt($userStmt);
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Grievance Portal</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
 
     <header class="navbar">
@@ -105,9 +122,72 @@ sqlsrv_free_stmt($userStmt);
             <h2>Complaint Management</h2>
             <p>Review submitted complaints and update their status.</p>
             <a href="manage_complaints.php">Manage Complaints</a>
+            <div class="admin-recent-section">
+
+                <h2>Recent Complaint Activity</h2>
+
+                <div class="admin-recent-table">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Complaint ID</th>
+                                <th>User Name</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php if (sqlsrv_has_rows($recentStmt)): ?>
+
+                                <?php while ($complaint = sqlsrv_fetch_array($recentStmt, SQLSRV_FETCH_ASSOC)): ?>
+
+                                    <tr>
+                                        <td><?php echo $complaint["ComplaintID"]; ?></td>
+                                        <td><?php echo htmlspecialchars($complaint["FullName"]); ?></td>
+                                        <td><?php echo htmlspecialchars($complaint["Title"]); ?></td>
+                                        <td><?php echo htmlspecialchars($complaint["Category"]); ?></td>
+                                        <td>
+                                            <span
+                                                class="status <?php echo strtolower(str_replace(' ', '-', $complaint["Status"])); ?>">
+                                                <?php echo htmlspecialchars($complaint["Status"]); ?>
+                                            </span>
+                                        </td>
+                                        <td><?php echo $complaint["CreatedAt"]->format("d M Y"); ?></td>
+                                        <td>
+                                            <a href="view_complaint.php?id=<?php echo $complaint["ComplaintID"]; ?>">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                <?php endwhile; ?>
+
+                            <?php else: ?>
+
+                                <tr>
+                                    <td colspan="7">No complaints submitted yet.</td>
+                                </tr>
+
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <a href="manage_complaints.php" class="admin-view-all-btn">
+                    View All Complaints
+                </a>
+
+            </div>
         </div>
 
     </main>
 
 </body>
+
 </html>
