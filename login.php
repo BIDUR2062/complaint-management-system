@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "config/database.php";
@@ -48,12 +47,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | Grievance Portal</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
 
     <div class="auth-container">
@@ -78,26 +79,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <form method="POST" action="login.php">
                 <div class="form-group">
                     <label for="email">Email Address</label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="Enter your email"
-                        required
-                    >
+                    <input type="email" id="email" name="email" placeholder="Enter your email" required>
                 </div>
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Enter your password"
-                        required
-                    >
-                </div>
 
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+                        <button type="button" id="togglePassword" class="toggle-password">
+                            Show
+                        </button>
+                    </div>
+                </div>
                 <button type="submit" class="auth-btn">
                     Login
                 </button>
@@ -111,6 +106,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <a href="index.php" class="back-home">Back to Home</a>
         </div>
     </div>
-
+    <script src="js/script.js"></script>
 </body>
+
 </html>
